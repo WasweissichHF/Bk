@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+
+  <!-- Sorgt dafür, dass die Seite auch auf Handys richtig skaliert -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Titel, der im Browser-Tab angezeigt wird -->
+  <title>Matheprüfungen – Realschule BW</title>
+
+  <style>
+    /* Grundeinstellungen für Schrift und Farben */
+    :root {
+      font-family: Arial, sans-serif;
+      color: #172033;
+      background: #f3f6fb;
+    }
+
+    /* Verhindert, dass Abstände die Breite von Elementen vergrößern */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Äußerer Seitenbereich */
+    body {
+      margin: 0;
+    }
+
+    /* Blauer Kopfbereich der Seite */
+    header {
+      padding: 32px 20px;
+      color: white;
+      background: #174ea6;
+    }
+
+    /* Begrenzt die Breite des Inhalts und zentriert ihn */
+    header > div,
+    main {
+      width: min(900px, 100%);
+      margin: 0 auto;
+    }
+
+    /* Überschrift im Kopfbereich */
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+    }
+
+    /* Beschreibung unter der Überschrift */
+    header p {
+      margin: 0;
+      color: #e5edff;
+    }
+
+    /* Hauptbereich der Seite */
+    main {
+      padding: 24px 20px 48px;
+    }
+
+    /* Beschriftung des Themen-Auswahlfelds */
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    /* Auswahlfeld für die Themen */
+    select {
+      width: 100%;
+      max-width: 420px;
+      padding: 12px;
+      border: 1px solid #aab6c8;
+      border-radius: 8px;
+      background: white;
+      font-size: 1rem;
+    }
+
+    /* Bereich, in dem die Prüfungen angezeigt werden */
+    #results {
+      margin-top: 24px;
+    }
+
+    /* Hinweistext, der vor der Themenauswahl angezeigt wird */
+    .hint {
+      padding: 16px;
+      border-radius: 8px;
+      background: white;
+      color: #4b5563;
+    }
+
+    /* Karte für ein einzelnes Prüfungsjahr */
+    .year-card {
+      margin: 16px 0;
+      padding: 18px;
+      border: 1px solid #d9e1ee;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 2px 8px #1720330d;
+    }
+
+    /* Überschrift in der Jahreskarte */
+    .year-card h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+    }
+
+    /* Ordnet die Aufgaben-Buttons nebeneinander an */
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Aussehen der anklickbaren Aufgaben-Links */
+    .task-link {
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #e8f0fe;
+      color: #174ea6;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    /* Ändert die Darstellung, wenn man über einen Link fährt oder ihn auswählt */
+    .task-link:hover,
+    .task-link:focus {
+      background: #d5e3ff;
+      outline: 2px solid #174ea6;
+      outline-offset: 2px;
+    }
+
+    /* Darstellung für Aufgaben, bei denen noch kein Link eingetragen wurde */
+    .missing {
+      color: #697386;
+      font-size: 0.95rem;
+    }
+
+    /* Fußzeile am Ende der Seite */
+    footer {
+      padding: 18px 20px;
+      color: #596579;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Kopfbereich mit Titel und kurzer Beschreibung -->
+  <header>
+    <div>
+      <h1>Matheprüfungen – Realschule BW</h1>
+      <p>Wähle ein Thema und öffne Aufgaben nach Jahr und Prüfungsteil.</p>
+    </div>
+  </header>
+
+  <!-- Hauptinhalt der Seite -->
+  <main>
+    <!-- Themenauswahl -->
+    <label for="topic">Thema auswählen</label>
+
+    <select id="topic">
+      <!-- Leere Auswahl, die am Anfang angezeigt wird -->
+      <option value="">— Thema auswählen —</option>
+
+      <!-- Jedes Thema hat einen eigenen Wert, der im JavaScript verwendet wird -->
+      <option value="trigonometrie">Trigonometrie</option>
+      <option value="parabeln">Parabeln</option>
+      <option value="gleichungen">Gleichungen</option>
+      <option value="geometrie">Geometrie</option>
+    </select>
+
+    <!-- Hier erscheinen nach der Themenauswahl die Prüfungsjahre -->
+    <section id="results" aria-live="polite">
+      <p class="hint">Wähle oben ein Thema aus, um die Prüfungsjahre zu sehen.</p>
+    </section>
+  </main>
+
+  <!-- Fußzeile -->
+  <footer>
+    Mathe-Übersicht für den Unterricht
+  </footer>
+
+  <script>
+    /*
+      Hier trägst du die Prüfungen ein.
+
+      - Die Themenbezeichnungen müssen mit den Werten der Optionen oben übereinstimmen.
+      - Für jede Prüfung kannst du ein Jahr, einen Pflicht-Link und einen Wahl-Link eintragen.
+      - Ersetze "URL_HIER_EINTRAGEN" durch den tatsächlichen Link.
+      - Wenn kein Link vorhanden ist, lass die Anführungszeichen leer: "".
+    */
+    const pruefungen = {
+      trigonometrie: [
+        {
+          jahr: 2024,
+          pflicht: "URL_HIER_EINTRAGEN",
+          wahl: "URL_HIER_EINTRAGEN"
+        },
+        {
+          jahr: 2023,
+          pflicht: "",
+          wahl: ""
+        }
+      ],
+
+      parabeln: [
+        {
+          jahr: 2024,
+          pflicht: "",
+          wahl: "URL_HIER_EINTRAGEN"
+        },
+        {
+          jahr: 2022,
+          pflicht: "",
+          wahl: ""
+        }
+      ],
+
+      gleichungen: [
+        {
+          jahr: 2023,
+          pflicht: "",
+          wahl: ""
+        }
+      ],
+
+      geometrie: [
+        {
+          jahr: 2022,
+          pflicht: "",
+          wahl: ""
+        }
+      ]
+    };
+
+    // Holt das Themen-Auswahlfeld und den Ergebnisbereich aus der HTML-Seite
+    const topicSelect = document.querySelector("#topic");
+    const results = document.querySelector("#results");
+
+    /*
+      Erstellt entweder:
+      - einen anklickbaren Link, wenn eine URL eingetragen ist, oder
+      - einen Hinweis, wenn der Link noch fehlt.
+    */
+    function makeTaskButton(label, url) {
+      // Platzhalter-Links sollen nicht als anklickbare Links angezeigt werden
+      const linkIsUsable = url && url !== "URL_HIER_EINTRAGEN";
+
+      if (linkIsUsable) {
+        return `
+          <a class="task-link"
+             href="${url}"
+             target="_blank"
+             rel="noopener noreferrer">
+            ${label} öffnen
+          </a>
+        `;
+      }
+
+      // Dieser Text erscheint, wenn noch kein richtiger Link eingetragen ist
+      return `<span class="missing">${label}: Link noch nicht eingetragen</span>`;
+    }
+
+    /*
+      Zeigt die Prüfungen für das ausgewählte Thema an.
+      Der Parameter "topic" ist der Wert des ausgewählten Themas.
+    */
+    function showTopic(topic) {
+      // Wenn noch kein Thema ausgewählt wurde, zeige den Start-Hinweis
+      if (!topic) {
+        results.innerHTML =
+          '<p class="hint">Wähle oben ein Thema aus, um die Prüfungsjahre zu sehen.</p>';
+        return;
+      }
+
+      // Sucht die Prüfungen für das ausgewählte Thema
+      const years = pruefungen[topic] || [];
+
+      // Zeigt einen Hinweis an, falls es für das Thema noch keine Einträge gibt
+      if (years.length === 0) {
+        results.innerHTML =
+          '<p class="hint">Für dieses Thema sind noch keine Prüfungen eingetragen.</p>';
+        return;
+      }
+
+      /*
+        Sortiert die Jahre absteigend, damit das neueste Jahr zuerst erscheint.
+        Danach wird für jedes Jahr eine Karte mit den Aufgaben-Links erstellt.
+      */
+      results.innerHTML = years
+        .sort((a, b) => b.jahr - a.jahr)
+        .map(item => `
+          <article class="year-card">
+            <h2>${item.jahr}</h2>
+
+            <div class="buttons">
+              ${makeTaskButton("Pflichtaufgabe", item.pflicht)}
+              ${makeTaskButton("Wahlaufgabe", item.wahl)}
+            </div>
+          </article>
+        `)
+        .join("");
+    }
+
+    /*
+      Wartet darauf, dass ein Thema ausgewählt wird.
+      Danach wird die passende Prüfungsübersicht angezeigt.
+    */
+    topicSelect.addEventListener("change", event => {
+      showTopic(event.target.value);
+    });
+  </script>
+</body>
+</html>
