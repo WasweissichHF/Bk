@@ -3,69 +3,68 @@
 <head>
   <meta charset="UTF-8">
 
-  <!-- Sorgt dafür, dass die Seite auch auf Handys richtig skaliert -->
+  <!-- Damit die Seite auch auf Handys gut aussieht -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Titel, der im Browser-Tab angezeigt wird -->
   <title>Matheprüfungen – Realschule BW</title>
 
   <style>
-    /* Grundeinstellungen für Schrift und Farben */
+    /* Grundfarben und Schrift der Seite */
     :root {
       font-family: Arial, sans-serif;
       color: #172033;
       background: #f3f6fb;
     }
 
-    /* Verhindert, dass Abstände die Breite von Elementen vergrößern */
+    /* Abstände werden in die Elementbreite eingerechnet */
     * {
       box-sizing: border-box;
     }
 
-    /* Äußerer Seitenbereich */
+    /* Entfernt den Standardabstand am Seitenrand */
     body {
       margin: 0;
     }
 
-    /* Blauer Kopfbereich der Seite */
+    /* Blauer Titelbereich */
     header {
       padding: 32px 20px;
       color: white;
       background: #174ea6;
     }
 
-    /* Begrenzt die Breite des Inhalts und zentriert ihn */
+    /* Zentriert den Inhalt und begrenzt seine Breite */
     header > div,
     main {
       width: min(900px, 100%);
       margin: 0 auto;
     }
 
-    /* Überschrift im Kopfbereich */
+    /* Hauptüberschrift */
     h1 {
       margin: 0 0 8px;
       font-size: clamp(1.6rem, 4vw, 2.3rem);
     }
 
-    /* Beschreibung unter der Überschrift */
+    /* Beschreibung unter der Hauptüberschrift */
     header p {
       margin: 0;
       color: #e5edff;
     }
 
-    /* Hauptbereich der Seite */
+    /* Abstand für den Hauptinhalt */
     main {
       padding: 24px 20px 48px;
     }
 
-    /* Beschriftung des Themen-Auswahlfelds */
+    /* Beschriftung über dem Themenfeld */
     label {
       display: block;
       margin-bottom: 8px;
       font-weight: bold;
     }
 
-    /* Auswahlfeld für die Themen */
+    /* Dropdown-Menü für die Themen */
     select {
       width: 100%;
       max-width: 420px;
@@ -76,20 +75,21 @@
       font-size: 1rem;
     }
 
-    /* Bereich, in dem die Prüfungen angezeigt werden */
+    /* Bereich, in dem die Jahrgänge angezeigt werden */
     #results {
       margin-top: 24px;
     }
 
-    /* Hinweistext, der vor der Themenauswahl angezeigt wird */
+    /* Hinweisbox */
     .hint {
       padding: 16px;
       border-radius: 8px;
       background: white;
       color: #4b5563;
+      line-height: 1.5;
     }
 
-    /* Karte für ein einzelnes Prüfungsjahr */
+    /* Karte für einen Jahrgang */
     .year-card {
       margin: 16px 0;
       padding: 18px;
@@ -99,20 +99,20 @@
       box-shadow: 0 2px 8px #1720330d;
     }
 
-    /* Überschrift in der Jahreskarte */
+    /* Jahrgangsüberschrift in der Karte */
     .year-card h2 {
       margin: 0 0 14px;
       font-size: 1.2rem;
     }
 
-    /* Ordnet die Aufgaben-Buttons nebeneinander an */
+    /* Ordnet die Links nebeneinander an */
     .buttons {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
 
-    /* Aussehen der anklickbaren Aufgaben-Links */
+    /* Aussehen der anklickbaren Links */
     .task-link {
       display: inline-block;
       padding: 10px 14px;
@@ -123,7 +123,7 @@
       text-decoration: none;
     }
 
-    /* Ändert die Darstellung, wenn man über einen Link fährt oder ihn auswählt */
+    /* Hervorhebung beim Darüberfahren oder Auswählen */
     .task-link:hover,
     .task-link:focus {
       background: #d5e3ff;
@@ -131,13 +131,7 @@
       outline-offset: 2px;
     }
 
-    /* Darstellung für Aufgaben, bei denen noch kein Link eingetragen wurde */
-    .missing {
-      color: #697386;
-      font-size: 0.95rem;
-    }
-
-    /* Fußzeile am Ende der Seite */
+    /* Fußzeile */
     footer {
       padding: 18px 20px;
       color: #596579;
@@ -148,169 +142,155 @@
 </head>
 
 <body>
-  <!-- Kopfbereich mit Titel und kurzer Beschreibung -->
+  <!-- Titel und kurze Beschreibung -->
   <header>
     <div>
       <h1>Matheprüfungen – Realschule BW</h1>
-      <p>Wähle ein Thema und öffne Aufgaben nach Jahr und Prüfungsteil.</p>
+      <p>Wähle ein Thema und öffne die Prüfungsübersicht nach Jahrgang.</p>
     </div>
   </header>
 
-  <!-- Hauptinhalt der Seite -->
+  <!-- Hauptbereich -->
   <main>
     <!-- Themenauswahl -->
     <label for="topic">Thema auswählen</label>
 
     <select id="topic">
-      <!-- Leere Auswahl, die am Anfang angezeigt wird -->
       <option value="">— Thema auswählen —</option>
-
-      <!-- Jedes Thema hat einen eigenen Wert, der im JavaScript verwendet wird -->
-      <option value="trigonometrie">Trigonometrie</option>
-      <option value="parabeln">Parabeln</option>
-      <option value="gleichungen">Gleichungen</option>
-      <option value="geometrie">Geometrie</option>
+      <option value="Trigonometrie">Trigonometrie</option>
+      <option value="Parabeln">Parabeln</option>
+      <option value="Gleichungen">Gleichungen</option>
+      <option value="Geometrie">Geometrie</option>
     </select>
 
-    <!-- Hier erscheinen nach der Themenauswahl die Prüfungsjahre -->
+    <!-- Die Jahrgangskarten erscheinen hier -->
     <section id="results" aria-live="polite">
-      <p class="hint">Wähle oben ein Thema aus, um die Prüfungsjahre zu sehen.</p>
+      <p class="hint">
+        Wähle ein Thema aus. Danach kannst du eine Prüfungsübersicht öffnen
+        und dort den Jahrgang sowie den Prüfungsteil auswählen.
+      </p>
     </section>
   </main>
 
-  <!-- Fußzeile -->
+  <!-- Seitenfuß -->
   <footer>
     Mathe-Übersicht für den Unterricht
   </footer>
 
   <script>
     /*
-      Hier trägst du die Prüfungen ein.
-
-      - Die Themenbezeichnungen müssen mit den Werten der Optionen oben übereinstimmen.
-      - Für jede Prüfung kannst du ein Jahr, einen Pflicht-Link und einen Wahl-Link eintragen.
-      - Ersetze "URL_HIER_EINTRAGEN" durch den tatsächlichen Link.
-      - Wenn kein Link vorhanden ist, lass die Anführungszeichen leer: "".
+      Quelle für die neueren Jahrgänge:
+      Walter-Bauer-Prüfungsübersicht, Jahrgänge 2015–2026.
     */
-    const pruefungen = {
-      trigonometrie: [
-        {
-          jahr: 2024,
-          pflicht: "URL_HIER_EINTRAGEN",
-          wahl: "URL_HIER_EINTRAGEN"
-        },
-        {
-          jahr: 2023,
-          pflicht: "",
-          wahl: ""
-        }
-      ],
+    const walterBauerNeu =
+      "http://www.walterbauer.net/pruefungrealschule.html";
 
-      parabeln: [
-        {
-          jahr: 2024,
-          pflicht: "",
-          wahl: "URL_HIER_EINTRAGEN"
-        },
-        {
-          jahr: 2022,
-          pflicht: "",
-          wahl: ""
-        }
-      ],
+    /*
+      Übersicht für ältere Jahrgänge:
+      Diese Seite verlinkt auf frühere Prüfungsjahrgänge.
+    */
+    const uebersichtAeltereJahrgaenge =
+      "https://franko-mathe.de/downloads-2024-08-01.htm";
 
-      gleichungen: [
-        {
-          jahr: 2023,
-          pflicht: "",
-          wahl: ""
-        }
-      ],
+    /*
+      Erstellt die Liste der Jahrgänge von 2026 rückwärts bis 2001.
 
-      geometrie: [
-        {
-          jahr: 2022,
-          pflicht: "",
-          wahl: ""
-        }
-      ]
-    };
+      Ab 2015 führt der Link zur Walter-Bauer-Übersicht.
+      Von 2001 bis 2014 führt er zur Übersicht älterer Prüfungen.
 
-    // Holt das Themen-Auswahlfeld und den Ergebnisbereich aus der HTML-Seite
+      Die Buttons führen jeweils zur Übersicht, nicht direkt
+      zu einer einzelnen Aufgabe oder Lösung.
+    */
+    function erstelleJahrgaenge() {
+      const jahrgaenge = [];
+
+      for (let jahr = 2026; jahr >= 2001; jahr--) {
+        let link;
+
+        if (jahr >= 2015) {
+          link = walterBauerNeu;
+        } else {
+          link = uebersichtAeltereJahrgaenge;
+        }
+
+        jahrgaenge.push({
+          jahr: jahr,
+          link: link
+        });
+      }
+
+      return jahrgaenge;
+    }
+
+    /*
+      Holt die Auswahlbox und den Bereich für die Ergebnisse
+      aus der HTML-Seite.
+    */
     const topicSelect = document.querySelector("#topic");
     const results = document.querySelector("#results");
 
     /*
-      Erstellt entweder:
-      - einen anklickbaren Link, wenn eine URL eingetragen ist, oder
-      - einen Hinweis, wenn der Link noch fehlt.
+      Erstellt einen Link zu einer Prüfungsübersicht.
+      Der Jahrgang wird in der Beschriftung angezeigt.
     */
-    function makeTaskButton(label, url) {
-      // Platzhalter-Links sollen nicht als anklickbare Links angezeigt werden
-      const linkIsUsable = url && url !== "URL_HIER_EINTRAGEN";
-
-      if (linkIsUsable) {
-        return `
-          <a class="task-link"
-             href="${url}"
-             target="_blank"
-             rel="noopener noreferrer">
-            ${label} öffnen
-          </a>
-        `;
-      }
-
-      // Dieser Text erscheint, wenn noch kein richtiger Link eingetragen ist
-      return `<span class="missing">${label}: Link noch nicht eingetragen</span>`;
+    function erstelleLink(text, link) {
+      return `
+        <a
+          class="task-link"
+          href="${link}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ${text}
+        </a>
+      `;
     }
 
     /*
-      Zeigt die Prüfungen für das ausgewählte Thema an.
-      Der Parameter "topic" ist der Wert des ausgewählten Themas.
+      Zeigt die Jahrgänge an, wenn ein Thema ausgewählt wurde.
+      Hinweis: Die externe Prüfungsübersicht filtert nicht automatisch
+      nach dem ausgewählten Thema.
     */
-    function showTopic(topic) {
-      // Wenn noch kein Thema ausgewählt wurde, zeige den Start-Hinweis
-      if (!topic) {
-        results.innerHTML =
-          '<p class="hint">Wähle oben ein Thema aus, um die Prüfungsjahre zu sehen.</p>';
+    function zeigeJahrgaenge(thema) {
+      // Zeige den Start-Hinweis, wenn kein Thema ausgewählt ist
+      if (!thema) {
+        results.innerHTML = `
+          <p class="hint">
+            Wähle ein Thema aus. Danach kannst du eine Prüfungsübersicht öffnen
+            und dort den Jahrgang sowie den Prüfungsteil auswählen.
+          </p>
+        `;
         return;
       }
 
-      // Sucht die Prüfungen für das ausgewählte Thema
-      const years = pruefungen[topic] || [];
+      const jahrgaenge = erstelleJahrgaenge();
 
-      // Zeigt einen Hinweis an, falls es für das Thema noch keine Einträge gibt
-      if (years.length === 0) {
-        results.innerHTML =
-          '<p class="hint">Für dieses Thema sind noch keine Prüfungen eingetragen.</p>';
-        return;
-      }
+      // Erzeuge eine Karte für jeden Jahrgang
+      results.innerHTML = `
+        <p class="hint">
+          Ausgewähltes Thema: <strong>${thema}</strong>.
+          Die Links öffnen die Prüfungsübersicht. Suche dort nach Aufgaben
+          zu diesem Thema und wähle Pflicht- oder Wahlteil aus.
+        </p>
 
-      /*
-        Sortiert die Jahre absteigend, damit das neueste Jahr zuerst erscheint.
-        Danach wird für jedes Jahr eine Karte mit den Aufgaben-Links erstellt.
-      */
-      results.innerHTML = years
-        .sort((a, b) => b.jahr - a.jahr)
-        .map(item => `
+        ${jahrgaenge.map(eintrag => `
           <article class="year-card">
-            <h2>${item.jahr}</h2>
+            <h2>${eintrag.jahr}</h2>
 
             <div class="buttons">
-              ${makeTaskButton("Pflichtaufgabe", item.pflicht)}
-              ${makeTaskButton("Wahlaufgabe", item.wahl)}
+              ${erstelleLink("Pflichtteil in der Übersicht suchen", eintrag.link)}
+              ${erstelleLink("Wahlteil in der Übersicht suchen", eintrag.link)}
             </div>
           </article>
-        `)
-        .join("");
+        `).join("")}
+      `;
     }
 
     /*
-      Wartet darauf, dass ein Thema ausgewählt wird.
-      Danach wird die passende Prüfungsübersicht angezeigt.
+      Reagiere darauf, wenn ein anderes Thema ausgewählt wird.
     */
     topicSelect.addEventListener("change", event => {
-      showTopic(event.target.value);
+      zeigeJahrgaenge(event.target.value);
     });
   </script>
 </body>
